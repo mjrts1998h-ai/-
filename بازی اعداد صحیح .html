@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎮 ماجراجوی اعداد صحیح - نسخه کامل</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Vazir', 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 15px;
+        }
+
+        .game-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            padding: 25px 20px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+            transition: all 0.4s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(48, 43, 99, 0.03) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+            pointer-events: none;
+        }
+
+        @keyframes rotate {
+            0% {
+                transform: rotate(0deg);
+            }
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        h1 {
+            text-align: center;
+            color: #302b63;
+            font-size: 28px;
+            margin-bottom: 5px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .subhead {
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 15px;
+            border-bottom: 2px dashed #ddd;
+            padding-bottom: 12px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===== سطح‌بندی ===== */
+        .level-selector {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 18px;
+            position: relative;
+            z-index: 1;
+            flex-wrap: wrap;
+        }
+
+        .level-btn {
+            padding: 8px 20px;
+            border: 2px solid #ddd;
+            border-radius: 50px;
+            background: #f5f5f5;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            font-size: 14px;
+            flex: 1;
+            min-width: 80px;
+        }
+
+        .level-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .level-btn.active {
+            background: #302b63;
+            color: white;
+            border-color: #302b63;
+            box-shadow: 0 4px 15px rgba(48, 43, 99, 0.3);
+        }
+
+        .level-btn.easy {
+            border-color: #4caf50;
+        }
+        .level-btn.easy.active {
+            background: #4caf50;
+            border-color: #4caf50;
+        }
+        .level-btn.medium {
+            border-color: #ff9800;
+        }
+        .level-btn.medium.active {
+            background: #ff9800;
+            border-color: #ff9800;
+        }
+        .level-btn.hard {
+            border-color: #f44336;
+        }
+        .level-btn.hard.active {
+            background: #f44336;
+            border-color: #f44336;
+        }
+
+        /* ===== اسکوربورد ===== */
+        .scoreboard {
+            display: flex;
+            justify-content: space-between;
+            background: #f0f0f5;
+            padding: 10px 16px;
+            border-radius: 50px;
+            margin-bottom: 18px;
+            font-weight: bold;
+            position: relative;
+            z-index: 1;
+            flex-wrap: wrap;
+            gap: 5px;
+        }
+
+        .scoreboard span {
+            color: #302b63;
+            font-size: 14px;
+        }
+
+        .timer-warning {
+            color: #f44336 !important;
+            animation: blink 0.5s infinite;
+        }
+
+        @keyframes blink {
+            0%,
+            100% {
+                opacity: 1;
+            }
+            50% {
+                opacity: 0.3;
+            }
+        }
+
+        /* ===== سؤال ===== */
+        .question-box {
+            background: #fff;
+            padding: 20px 15px;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            margin-bottom: 15px;
+            border-right: 6px solid #302b63;
+            position: relative;
+            z-index: 1;
+            transition: 0.3s;
+        }
+
+        .question-text {
+            font-size: 28px;
+            font-weight: bold;
+            color: #1a1a2e;
+            text-align: center;
+            padding: 10px 0;
+            direction: ltr;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .question-level-badge {
+            display: inline-block;
+            padding: 3px 12px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        .badge-easy {
+            background: #4caf50;
+        }
+        .badge-medium {
+            background: #ff9800;
+        }
+        .badge-hard {
+            background: #f44336;
+        }
+
+        /* ===== گزینه‌ها ===== */
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .option-btn {
+            background: #f8f9fc;
+            border: 2px solid #ddd;
+            border-radius: 16px;
+            padding: 14px 8px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.25s;
+            color: #1a1a2e;
+            direction: ltr;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #e0e0f0;
+            border-color: #302b63;
+            transform: scale(1.03);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .option-btn:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .option-btn.correct {
+            background: #4caf50;
+            border-color: #2e7d32;
+            color: white;
+            animation: pop 0.3s ease;
+        }
+
+        .option-btn.wrong {
+            background: #f44336;
+            border-color: #b71c1c;
+            color: white;
+            animation: shake 0.4s ease;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        @keyframes pop {
+            0% {
+                transform: scale(0.8);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        @keyframes shake {
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+            25% {
+                transform: translateX(-8px);
+            }
+            75% {
+                transform: translateX(8px);
+            }
+        }
+
+        /* ===== بازخورد ===== */
+        .feedback {
+            text-align: center;
+            font-size: 18px;
+            padding: 12px;
+            border-radius: 12px;
+            margin: 8px 0 12px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .feedback.show {
+            display: block;
+        }
+        .feedback.correct {
+            background: #e8f5e9;
+            color: #1e5a1e;
+        }
+        .feedback.wrong {
+            background: #ffebee;
+            color: #961b1b;
+        }
+        .feedback.timeout {
+            background: #fff3e0;
+            color: #bf360c;
+        }
+
+        /* ===== دکمه‌ها ===== */
+        .next-btn {
+            background: #302b63;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 25px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 100%;
+            display: none;
+            position: relative;
+            z-index: 1;
+        }
+
+        .next-btn:hover {
+            background: #1f1a4a;
+            transform: scale(1.02);
+            box-shadow: 0 6px 20px rgba(48, 43, 99, 0.3);
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+            margin-top: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ===== گزارش ===== */
+        .report-box {
+            background: #f9f9ff;
+            border-radius: 20px;
+            padding: 20px;
+            margin-top: 20px;
+            border: 2px solid #302b63;
+            display: none;
+            position: relative;
+            z-index: 1;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .report-box h3 {
+            color: #302b63;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .report-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #302b63;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #888;
+            margin-top: 4px;
+        }
+
+        .stat-card.green .stat-number {
+            color: #4caf50;
+        }
+        .stat-card.red .stat-number {
+            color: #f44336;
+        }
+        .stat-card.orange .stat-number {
+            color: #ff9800;
+        }
+
+        .report-content {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            direction: ltr;
+            text-align: left;
+            border: 1px solid #ddd;
+            max-height: 280px;
+            overflow-y: auto;
+            line-height: 1.8;
+        }
+
+        .report-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .copy-btn {
+            background: #4caf50;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 10px 22px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 15px;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .copy-btn:hover {
+            background: #388e3c;
+            transform: scale(1.03);
+        }
+
+        .reset-btn {
+            background: #ff6f00;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 10px 22px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 15px;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .reset-btn:hover {
+            background: #e65100;
+            transform: scale(1.03);
+        }
+
+        .download-btn {
+            background: #2196f3;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 10px 22px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            font-size: 15px;
+            flex: 1;
+            min-width: 100px;
+        }
+
+        .download-btn:hover {
+            background: #1565c0;
+            transform: scale(1.03);
+        }
+
+        /* ===== ریسپانسیو ===== */
+        @media (max-width: 550px) {
+            .options {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .option-btn {
+                font-size: 17px;
+                padding: 12px 5px;
+            }
+            .question-text {
+                font-size: 22px;
+                min-height: 60px;
+            }
+            h1 {
+                font-size: 22px;
+            }
+            .scoreboard span {
+                font-size: 12px;
+            }
+            .report-stats {
+                grid-template-columns: 1fr 1fr 1fr;
+                gap: 6px;
+            }
+            .stat-number {
+                font-size: 22px;
+            }
+            .level-btn {
+                font-size: 12px;
+                padding: 6px 12px;
+                min-width: 60px;
+            }
+            .report-actions {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 400px) {
+            .options {
+                grid-template-columns: 1fr 1fr;
+            }
+            .option-btn {
+                font-size: 15px;
+                padding: 10px 4px;
+            }
+            .question-text {
+                font-size: 18px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container" id="app">
+        <h1>🧙 ماجراجوی اعداد صحیح</h1>
+        <div class="subhead">⭐ هر پاسخ درست ۱ امتیاز | ⏱️ هر سؤال ۱۵ ثانیه وقت</div>
+
+        <!-- انتخاب سطح -->
+        <div class="level-selector">
+            <button class="level-btn easy" data-level="easy">🌱 آسان</button>
+            <button class="level-btn medium active" data-level="medium">🔥 متوسط</button>
+            <button class="level-btn hard" data-level="hard">🚀 سخت</button>
+        </div>
+
+        <!-- اسکوربورد -->
+        <div class="scoreboard">
+            <span>🎯 امتیاز: <span id="scoreDisplay">0</span></span>
+            <span>⏱️ زمان: <span id="timerDisplay">15</span> ثانیه</span>
+            <span>📌 سؤال: <span id="questionCounter">1</span>/10</span>
+        </div>
+
+        <!-- جعبه سؤال -->
+        <div class="question-box">
+            <div style="text-align: center;">
+                <span class="question-level-badge badge-medium" id="levelBadge">متوسط</span>
+            </div>
+            <div class="question-text" id="questionText">۵ + ۳ = ?</div>
+            <div class="options" id="optionsContainer">
+                <button class="option-btn" data-index="0">۸</button>
+                <button class="option-btn" data-index="1">۲</button>
+                <button class="option-btn" data-index="2">۱۵</button>
+                <button class="option-btn" data-index="3">-۲</button>
+            </div>
+            <div class="feedback" id="feedback"></div>
+            <button class="next-btn" id="nextBtn">➡️ سؤال بعدی</button>
+        </div>
+
+        <div class="progress-text" id="progressText">به اولین سؤال پاسخ بده...</div>
+
+        <!-- گزارش -->
+        <div class="report-box" id="reportBox">
+            <h3>📊 گزارش عملکرد</h3>
+            <div class="report-stats">
+                <div class="stat-card green">
+                    <div class="stat-number" id="reportCorrect">0</div>
+                    <div class="stat-label">✅ درست</div>
+                </div>
+                <div class="stat-card red">
+                    <div class="stat-number" id="reportWrong">0</div>
+                    <div class="stat-label">❌ غلط</div>
+                </div>
+                <div class="stat-card orange">
+                    <div class="stat-number" id="reportTimeout">0</div>
+                    <div class="stat-label">⏱️ بی‌پاسخ</div>
+                </div>
+            </div>
+            <div class="report-content" id="reportContent"></div>
+            <div class="report-actions">
+                <button class="copy-btn" id="copyBtn">📋 کپی گزارش</button>
+                <button class="download-btn" id="downloadBtn">💾 دانلود فایل</button>
+                <button class="reset-btn" id="resetBtn">🔄 بازی جدید</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================================
+        //  تولید سؤالات بر اساس سطح
+        // ============================================================
+        function generateQuestions(count = 10, level = 'medium') {
+            const qs = [];
+            for (let i = 0; i < count; i++) {
+                const types = ['add', 'sub', 'mul', 'div', 'mixed'];
+                let type = types[Math.floor(Math.random() * types.length)];
+
+                // در سطح سخت، سؤالات ترکیبی بیشتر
+                if (level === 'hard') {
+                    const r = Math.random();
+                    if (r < 0.3) type = 'mixed';
+                    else if (r < 0.5) type = 'mixed2';
+                }
+
+                let a, b, c, d, question, answer, options;
+                const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+
+                // محدوده اعداد بر اساس سطح
+                let range;
+                if (level === 'easy') range = { min: -8, max: 8 };
+                else if (level === 'medium') range = { min: -15, max: 15 };
+                else range = { min: -25, max: 25 };
+
+                switch (type) {
+                    case 'add': {
+                        a = rand(range.min, range.max);
+                        b = rand(range.min, range.max);
+                        answer = a + b;
+                        question = `${a} + ${b} = ?`;
+                        break;
+                    }
+                    case 'sub': {
+                        a = rand(range.min, range.max);
+                        b = rand(range.min, range.max);
+                        answer = a - b;
+                        question = `${a} - ${b} = ?`;
+                        break;
+                    }
+                    case 'mul': {
+                        let limit = level === 'easy' ? 6 : (level === 'medium' ? 10 : 15);
+                        a = rand(-limit, limit);
+                        b = rand(-limit, limit);
+                        answer = a * b;
+                        question = `${a} × ${b} = ?`;
+                        break;
+                    }
+                    case 'div': {
+                        let limit = level === 'easy' ? 6 : (level === 'medium' ? 10 : 15);
+                        b = rand(1, limit);
+                        let quotient = rand(-limit, limit);
+                        while (quotient === 0) quotient = rand(-limit, limit);
+                        a = b * quotient;
+                        answer = quotient;
+                        question = `${a} ÷ ${b} = ?`;
+                        break;
+                    }
+                    case 'mixed': {
+                        // a + b × c
+                        let limit = level === 'easy' ? 5 : (level === 'medium' ? 8 : 12);
+                        b = rand(-limit, limit);
+                        c = rand(-limit, limit);
+                        a = rand(-limit * 2, limit * 2);
+                        answer = a + b * c;
+                        question = `${a} + ${b} × ${c} = ?`;
+                        break;
+                    }
+                    case 'mixed2': {
+                        // (a + b) × c
+                        let limit = level === 'easy' ? 5 : (level === 'medium' ? 8 : 12);
+                        a = rand(-limit, limit);
+                        b = rand(-limit, limit);
+                        c = rand(-limit, limit);
+                        answer = (a + b) * c;
+                        question = `(${a} + ${b}) × ${c} = ?`;
+                        break;
+                    }
+                }
+
+                // ساخت گزینه‌ها
+                let opts = new Set();
+                opts.add(answer);
+                let attempts = 0;
+                const spread = level === 'easy' ? 5 : (level === 'medium' ? 10 : 18);
+                while (opts.size < 4 && attempts < 100) {
+                    let fake = answer + rand(-spread, spread);
+                    if (fake !== answer) opts.add(fake);
+                    attempts++;
+                }
+                let optArr = Array.from(opts);
+                while (optArr.length < 4) {
+                    optArr.push(optArr[0] + (optArr.length + 1) * 3);
+                }
+                // تصادفی‌سازی
+                for (let i = optArr.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [optArr[i], optArr[j]] = [optArr[j], optArr[i]];
+                }
+
+                qs.push({
+                    question,
+                    answer,
+                    options: optArr,
+                    userAnswer: null,
+                    isCorrect: null,
+                    timedOut: false,
+                    level: level
+                });
+            }
+            return qs;
+        }
+
+        // ============================================================
+        //  وضعیت بازی
+        // ============================================================
+        const state = {
+            questions: [],
+            currentIndex: 0,
+            score: 0,
+            answered: false,
+            gameOver: false,
+            level: 'medium',
+            timer: 15,
+            timerInterval: null,
+            totalCorrect: 0,
+            totalWrong: 0,
+            totalTimeout: 0
+        };
+
+        // المان‌ها
+        const questionText = document.getElementById('questionText');
+        const optionsBtns = document.querySelectorAll('.option-btn');
+        const feedback = document.getElementById('feedback');
+        const nextBtn = document.getElementById('nextBtn');
+        const scoreDisplay = document.getElementById('scoreDisplay');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const questionCounter = document.getElementById('questionCounter');
+        const progressText = document.getElementById('progressText');
+        const reportBox = document.getElementById('reportBox');
+        const reportContent = document.getElementById('reportContent');
+        const reportCorrect = document.getElementById('reportCorrect');
+        const reportWrong = document.getElementById('reportWrong');
+        const reportTimeout = document.getElementById('reportTimeout');
+        const copyBtn = document.getElementById('copyBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const levelBadge = document.getElementById('levelBadge');
+
+        const levelBtns = document.querySelectorAll('.level-btn');
+
+        // ============================================================
+        //  توابع اصلی
+        // ============================================================
+        function initGame() {
+            state.questions = generateQuestions(10, state.level);
+            state.currentIndex = 0;
+            state.score = 0;
+            state.totalCorrect = 0;
+            state.totalWrong = 0;
+            state.totalTimeout = 0;
+            state.gameOver = false;
+            state.answered = false;
+
+            reportBox.style.display = 'none';
+            document.querySelector('.game-container').style.background = 'rgba(255,255,255,0.95)';
+
+            updateLevelBadge();
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            if (state.currentIndex >= state.questions.length) {
+                endGame();
+                return;
+            }
+
+            const q = state.questions[state.currentIndex];
+            questionText.textContent = q.question;
+            optionsBtns.forEach((btn, idx) => {
+                btn.textContent = q.options[idx];
+                btn.className = 'option-btn';
+                btn.disabled = false;
+                btn.style.display = '';
+            });
+            feedback.className = 'feedback';
+            feedback.style.display = 'none';
+            nextBtn.style.display = 'none';
+            state.answered = false;
+            state.timer = 15;
+            timerDisplay.textContent = state.timer;
+            timerDisplay.classList.remove('timer-warning');
+
+            questionCounter.textContent = state.currentIndex + 1;
+            scoreDisplay.textContent = state.score;
+            progressText.textContent = `⏱️ ${state.timer} ثانیه فرصت داری...`;
+
+            // شروع تایمر
+            if (state.timerInterval) clearInterval(state.timerInterval);
+            state.timerInterval = setInterval(() => {
+                state.timer--;
+                timerDisplay.textContent = state.timer;
+                if (state.timer <= 5) timerDisplay.classList.add('timer-warning');
+                if (state.timer <= 0) {
+                    clearInterval(state.timerInterval);
+                    handleTimeout();
+                }
+            }, 1000);
+
+            updateLevelBadge();
+        }
+
+        function handleTimeout() {
+            if (state.answered || state.gameOver) return;
+            const q = state.questions[state.currentIndex];
+            q.timedOut = true;
+            q.isCorrect = false;
+            state.totalTimeout++;
+            state.answered = true;
+
+            optionsBtns.forEach(b => b.disabled = true);
+            // نمایش پاسخ صحیح
+            optionsBtns.forEach((b, idx) => {
+                const val = parseInt(b.textContent);
+                if (val === q.answer) b.classList.add('correct');
+            });
+
+            feedback.style.display = 'block';
+            feedback.className = 'feedback show timeout';
+            feedback.textContent = `⏱️ زمان تموم شد! پاسخ صحیح: ${q.answer}`;
+            nextBtn.style.display = 'block';
+            progressText.textContent = '⏱️ وقتت تمام شد! سؤال بعدی...';
+        }
+
+        function handleOptionClick(e) {
+            if (state.answered || state.gameOver) return;
+            const btn = e.target;
+            if (!btn.classList.contains('option-btn')) return;
+            if (btn.disabled) return;
+
+            clearInterval(state.timerInterval);
+            timerDisplay.classList.remove('timer-warning');
+
+            const selectedValue = parseInt(btn.textContent);
+            const q = state.questions[state.currentIndex];
+            const isCorrect = (selectedValue === q.answer);
+
+            q.userAnswer = selectedValue;
+            q.isCorrect = isCorrect;
+            if (isCorrect) {
+                state.score++;
+                state.totalCorrect++;
+            } else {
+                state.totalWrong++;
+            }
+
+            optionsBtns.forEach(b => b.disabled = true);
+            optionsBtns.forEach((b, idx) => {
+                const val = parseInt(b.textContent);
+                if (val === q.answer) b.classList.add('correct');
+                else if (val === selectedValue && !isCorrect) b.classList.add('wrong');
+            });
+
+            feedback.style.display = 'block';
+            feedback.className = 'feedback show ' + (isCorrect ? 'correct' : 'wrong');
+            feedback.textContent = isCorrect ?
+                '✅ عالی! پاسخ درست بود. ⭐' :
+                `❌ پاسخ صحیح: ${q.answer}`;
+
+            state.answered = true;
+            scoreDisplay.textContent = state.score;
+            nextBtn.style.display = 'block';
+            progressText.textContent = isCorrect ? '👍 آفرین! ادامه بده...' : '😬 دفعه بعد بهتر!';
+        }
+
+        function goToNext() {
+            state.currentIndex++;
+            if (state.currentIndex >= state.questions.length) {
+                endGame();
+            } else {
+                renderQuestion();
+            }
+        }
+
+        function endGame() {
+            state.gameOver = true;
+            if (state.timerInterval) clearInterval(state.timerInterval);
+
+            questionText.textContent = '🎉 بازی تمام شد!';
+            optionsBtns.forEach(b => { b.disabled = true;
+                b.textContent = '—'; });
+            feedback.style.display = 'none';
+            nextBtn.style.display = 'none';
+            timerDisplay.textContent = '0';
+            progressText.textContent = `✅ امتیاز نهایی: ${state.score} از ${state.questions.length}`;
+
+            showReport();
+        }
+
+        function showReport() {
+            const total = state.questions.length;
+            const correct = state.totalCorrect;
+            const wrong = state.totalWrong;
+            const timeout = state.totalTimeout;
+
+            // سطح فارسی
+            const levelMap = { easy: 'آسان', medium: 'متوسط', hard: 'سخت' };
+
+            let details = state.questions.map((q, i) => {
+                let status;
+                if (q.timedOut) status = '⏱️ بی‌پاسخ';
+                else if (q.isCorrect) status = '✅';
+                else status = '❌';
+                const userAns = q.userAnswer !== null ? q.userAnswer : '—';
+                return `سؤال ${i+1}: ${q.question.padEnd(20)} | پاسخ شما: ${String(userAns).padStart(4)} | پاسخ صحیح: ${String(q.answer).padStart(4)} | ${status}`;
+            }).join('\n');
+
+            const report = `
+        📊 گزارش عملکرد بازی اعداد صحیح
+        ═══════════════════════════════════
+        👤 نام دانش‌آموز: (اینجا بنویسید)
+        📅 تاریخ: ${new Date().toLocaleDateString('fa-IR')}
+        🎯 سطح: ${levelMap[state.level]}
+        ═══════════════════════════════════
+        ✅ پاسخ درست:   ${correct}
+        ❌ پاسخ غلط:   ${wrong}
+        ⏱️ بی‌پاسخ:    ${timeout}
+        🎯 امتیاز نهایی: ${state.score} از ${total}
+        ═══════════════════════════════════
+        📝 جزئیات سؤالات:
+        ${details}
+        ═══════════════════════════════════
+        امضای معلم: _________________
+        👨‍🏫 نظرات: 
+        `;
+
+            reportContent.textContent = report;
+            reportCorrect.textContent = correct;
+            reportWrong.textContent = wrong;
+            reportTimeout.textContent = timeout;
+            reportBox.style.display = 'block';
+            document.querySelector('.game-container').style.background = 'rgba(255,255,240,0.97)';
+        }
+
+        function updateLevelBadge() {
+            const map = { easy: '🌱 آسان', medium: '🔥 متوسط', hard: '🚀 سخت' };
+            const cls = { easy: 'badge-easy', medium: 'badge-medium', hard: 'badge-hard' };
+            levelBadge.textContent = map[state.level] || 'متوسط';
+            levelBadge.className = 'question-level-badge ' + (cls[state.level] || 'badge-medium');
+        }
+
+        // ============================================================
+        //  رویدادها
+        // ============================================================
+
+        // انتخاب سطح
+        levelBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                if (state.gameOver || state.currentIndex > 0) {
+                    if (!confirm('با تغییر سطح، بازی فعلی ریست می‌شه. ادامه می‌دی؟')) return;
+                }
+                levelBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                state.level = this.dataset.level;
+                initGame();
+            });
+        });
+
+        // پاسخ‌ها
+        optionsBtns.forEach(btn => {
+            btn.addEventListener('click', handleOptionClick);
+        });
+
+        // دکمه بعدی
+        nextBtn.addEventListener('click', goToNext);
+
+        // کپی
+        copyBtn.addEventListener('click', () => {
+            const text = reportContent.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                copyBtn.textContent = '✅ کپی شد!';
+                setTimeout(() => copyBtn.textContent = '📋 کپی گزارش', 2000);
+            }).catch(() => {
+                const range = document.createRange();
+                range.selectNode(reportContent);
+                window.getSelection().removeAllRanges();
+                window.getSelection().addRange(range);
+                document.execCommand('copy');
+                copyBtn.textContent = '✅ کپی شد!';
+                setTimeout(() => copyBtn.textContent = '📋 کپی گزارش', 2000);
+            });
+        });
+
+        // دانلود فایل
+        downloadBtn.addEventListener('click', () => {
+            const text = reportContent.textContent;
+            const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `گزارش_اعداد_صحیح_${new Date().toISOString().slice(0,10)}.txt`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            downloadBtn.textContent = '💾 دانلود شد!';
+            setTimeout(() => downloadBtn.textContent = '💾 دانلود فایل', 2000);
+        });
+
+        // ریست
+        resetBtn.addEventListener('click', () => {
+            if (confirm('آیا مطمئنی می‌خوای بازی رو از نو شروع کنی؟')) {
+                initGame();
+            }
+        });
+
+        // ============================================================
+        //  شروع بازی
+        // ============================================================
+        initGame();
+    </script>
+
+</body>
+</html>
