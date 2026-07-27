@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بازی ریاضی دانش‌آموزی</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Vazir', 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            transition: all 0.3s ease;
+        }
+
+        h1 {
+            text-align: center;
+            color: #4a4a4a;
+            margin-bottom: 25px;
+            font-size: 28px;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 5px;
+            font-size: 15px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: 0.3s;
+            background: #f9f9f9;
+        }
+
+        input:focus, select:focus {
+            border-color: #667eea;
+            outline: none;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 10px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .question-area {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .question-text {
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+            margin: 20px 0;
+            padding: 20px;
+            background: #f0f4ff;
+            border-radius: 15px;
+            direction: ltr;
+        }
+
+        .question-number {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .score-board {
+            display: flex;
+            justify-content: space-between;
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .score-item {
+            font-weight: bold;
+            color: #555;
+        }
+
+        .score-item span {
+            color: #667eea;
+            font-size: 20px;
+        }
+
+        .result-box {
+            background: #f0f4ff;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 15px 0;
+        }
+
+        .result-box p {
+            margin: 10px 0;
+            font-size: 18px;
+        }
+
+        .result-box .highlight {
+            color: #764ba2;
+            font-weight: bold;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 10px;
+            font-weight: bold;
+        }
+
+        .feedback.correct {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .feedback.wrong {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .copy-btn {
+            background: #28a745;
+            padding: 10px;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .copy-btn:hover {
+            background: #218838;
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.4);
+        }
+
+        @media (max-width: 500px) {
+            .container {
+                padding: 20px;
+            }
+            .question-text {
+                font-size: 24px;
+                padding: 15px;
+            }
+            h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="app">
+        <h1>🧮 بازی ریاضی دانش‌آموزی</h1>
+
+        <!-- صفحه ورود -->
+        <div id="setupPage">
+            <div class="form-group">
+                <label>👤 نام دانش‌آموز</label>
+                <input type="text" id="studentName" placeholder="مثال: سارا محمدی" required>
+            </div>
+
+            <div class="form-group">
+                <label>🏫 نام مدرسه</label>
+                <input type="text" id="schoolName" placeholder="مثال: دبستان شریف">
+            </div>
+
+            <div class="form-group">
+                <label>📊 سطح دشواری</label>
+                <select id="difficulty">
+                    <option value="easy">آسان (جمع و تفریق دو عددی ۱-۲۰)</option>
+                    <option value="medium" selected>متوسط (جمع و تفریق سه عددی ۱-۳۰)</option>
+                    <option value="hard">سخت (عبارات ترکیبی با ضرب تا ۲۰)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>🔢 تعداد سؤالات</label>
+                <select id="questionCount">
+                    <option value="5">۵ سؤال</option>
+                    <option value="10" selected>۱۰ سؤال</option>
+                    <option value="15">۱۵ سؤال</option>
+                    <option value="20">۲۰ سؤال</option>
+                </select>
+            </div>
+
+            <button class="btn" onclick="startGame()">🚀 شروع بازی</button>
+        </div>
+
+        <!-- صفحه بازی -->
+        <div id="gamePage" class="hidden">
+            <div class="score-board">
+                <div class="score-item">📝 سؤال: <span id="currentQuestionNum">1</span> از <span id="totalQuestions">10</span></div>
+                <div class="score-item">✅ پاسخ صحیح: <span id="correctCount">0</span></div>
+            </div>
+
+            <div class="question-area">
+                <div class="question-text" id="questionDisplay">۱۲ + ۷ = ؟</div>
+                <div class="form-group">
+                    <input type="number" id="answerInput" placeholder="پاسخ خود را وارد کنید..." onkeypress="if(event.key==='Enter') checkAnswer()">
+                </div>
+                <button class="btn" onclick="checkAnswer()">✔️ تأیید پاسخ</button>
+                <div id="feedback" class="feedback hidden"></div>
+            </div>
+        </div>
+
+        <!-- صفحه نتیجه -->
+        <div id="resultPage" class="hidden">
+            <div class="result-box">
+                <h2 style="text-align:center; color:#4a4a4a;">🎉 گزارش نهایی</h2>
+                <p><strong>👤 نام:</strong> <span id="resultName" class="highlight"></span></p>
+                <p><strong>🏫 مدرسه:</strong> <span id="resultSchool" class="highlight"></span></p>
+                <p><strong>📊 سطح:</strong> <span id="resultLevel" class="highlight"></span></p>
+                <p><strong>✅ پاسخ‌های صحیح:</strong> <span id="resultCorrect" class="highlight"></span> از <span id="resultTotal" class="highlight"></span></p>
+                <p><strong>📈 درصد موفقیت:</strong> <span id="resultPercent" class="highlight"></span></p>
+                <div style="text-align:center; margin-top:20px; font-size:48px;" id="resultEmoji">😊</div>
+            </div>
+            <button class="btn btn-secondary" onclick="copyResult()">📋 کپی گزارش</button>
+            <button class="btn" onclick="resetGame()" style="margin-top:10px;">🔄 بازی جدید</button>
+        </div>
+    </div>
+
+    <script>
+        // ==================== متغیرهای اصلی ====================
+        let questions = [];
+        let currentIndex = 0;
+        let correctAnswers = 0;
+        let studentName = '';
+        let schoolName = '';
+        let difficulty = '';
+        let totalQuestions = 0;
+
+        // ==================== توابع کمکی ====================
+        function rand(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function pick(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // ==================== تولید سؤال بر اساس سطح ====================
+        function generateQuestion(level) {
+            let expression, answer;
+
+            if (level === 'easy') {
+                // جمع و تفریق دو عددی ۱-۲۰
+                const num1 = rand(1, 20);
+                const num2 = rand(1, 20);
+                const op = pick(['+', '-']);
+                // جلوگیری از جواب منفی
+                if (op === '-' && num1 < num2) {
+                    return generateQuestion(level);
+                }
+                expression = `${num1} ${op} ${num2}`;
+                answer = eval(expression);
+            }
+            else if (level === 'medium') {
+                // جمع و تفریق سه عددی ۱-۳۰
+                const num1 = rand(1, 30);
+                const num2 = rand(1, 30);
+                const num3 = rand(1, 30);
+                const op1 = pick(['+', '-']);
+                const op2 = pick(['+', '-']);
+                expression = `${num1} ${op1} ${num2} ${op2} ${num3}`;
+                answer = eval(expression);
+                // اگر جواب منفی یا خیلی بزرگ شد، دوباره تولید کن
+                if (answer < 0 || answer > 100) {
+                    return generateQuestion(level);
+                }
+            }
+            else if (level === 'hard') {
+                // عبارات ترکیبی با ضرب (اعداد ضرب تا ۲۰)
+                const num1 = rand(1, 20);
+                const num2 = rand(1, 20);
+                const num3 = rand(1, 50);
+                const num4 = rand(1, 50);
+                
+                // تصمیم بگیریم چند عملگر داشته باشیم
+                const useMul = true;
+                const useAdd = Math.random() > 0.3;
+                const useSub = Math.random() > 0.3;
+                
+                let parts = [`${num1} * ${num2}`];
+                if (useAdd) parts.push(`+ ${num3}`);
+                if (useSub) parts.push(`- ${num4}`);
+                
+                expression = parts.join(' ');
+                answer = eval(expression);
+                
+                // اگر جواب منفی یا خیلی بزرگ شد، دوباره تولید کن
+                if (answer < 0 || answer > 200) {
+                    return generateQuestion(level);
+                }
+            }
+
+            return { question: expression + ' = ?', answer: answer, expression: expression };
+        }
+
+        // ==================== شروع بازی ====================
+        function startGame() {
+            studentName = document.getElementById('studentName').value.trim();
+            schoolName = document.getElementById('schoolName').value.trim();
+            difficulty = document.getElementById('difficulty').value;
+            totalQuestions = parseInt(document.getElementById('questionCount').value);
+
+            if (studentName === '') {
+                alert('لطفاً نام خود را وارد کنید!');
+                return;
+            }
+
+            // تولید سؤالات
+            questions = [];
+            for (let i = 0; i < totalQuestions; i++) {
+                questions.push(generateQuestion(difficulty));
+            }
+
+            currentIndex = 0;
+            correctAnswers = 0;
+
+            // نمایش صفحه بازی
+            document.getElementById('setupPage').classList.add('hidden');
+            document.getElementById('gamePage').classList.remove('hidden');
+            document.getElementById('resultPage').classList.add('hidden');
+
+            document.getElementById('totalQuestions').textContent = totalQuestions;
+            showQuestion();
+        }
+
+        // ==================== نمایش سؤال ====================
+        function showQuestion() {
+            if (currentIndex >= totalQuestions) {
+                showResult();
+                return;
+            }
+
+            const q = questions[currentIndex];
+            document.getElementById('questionDisplay').textContent = q.question;
+            document.getElementById('currentQuestionNum').textContent = currentIndex + 1;
+            document.getElementById('correctCount').textContent = correctAnswers;
+            document.getElementById('answerInput').value = '';
+            document.getElementById('answerInput').focus();
+            document.getElementById('feedback').classList.add('hidden');
+        }
+
+        // ==================== بررسی پاسخ ====================
+        function checkAnswer() {
+            const input = document.getElementById('answerInput');
+            const userAnswer = parseFloat(input.value);
+            const feedback = document.getElementById('feedback');
+
+            if (isNaN(userAnswer)) {
+                alert('لطفاً یک عدد وارد کنید!');
+                return;
+            }
+
+            const correctAnswer = questions[currentIndex].answer;
+
+            if (userAnswer === correctAnswer) {
+                correctAnswers++;
+                feedback.textContent = '✅ پاسخ شما درست بود! آفرین! 🎉';
+                feedback.className = 'feedback correct';
+            } else {
+                feedback.textContent = `❌ پاسخ صحیح: ${correctAnswer}`;
+                feedback.className = 'feedback wrong';
+            }
+
+            feedback.classList.remove('hidden');
+            document.getElementById('correctCount').textContent = correctAnswers;
+
+            // بعد از ۱ ثانیه به سؤال بعدی برو
+            setTimeout(() => {
+                currentIndex++;
+                showQuestion();
+            }, 1200);
+        }
+
+        // ==================== نمایش نتیجه ====================
+        function showResult() {
+            document.getElementById('gamePage').classList.add('hidden');
+            document.getElementById('resultPage').classList.remove('hidden');
+
+            const levelNames = {
+                'easy': 'آسان',
+                'medium': 'متوسط',
+                'hard': 'سخت'
+            };
+
+            document.getElementById('resultName').textContent = studentName;
+            document.getElementById('resultSchool').textContent = schoolName || 'ثبت نشده';
+            document.getElementById('resultLevel').textContent = levelNames[difficulty];
+            document.getElementById('resultCorrect').textContent = correctAnswers;
+            document.getElementById('resultTotal').textContent = totalQuestions;
+            
+            const percent = Math.round((correctAnswers / totalQuestions) * 100);
+            document.getElementById('resultPercent').textContent = percent + '%';
+
+            // ایموجی بر اساس درصد
+            let emoji = '😊';
+            if (percent === 100) emoji = '🏆';
+            else if (percent >= 80) emoji = '⭐';
+            else if (percent >= 50) emoji = '👍';
+            else emoji = '📚';
+            document.getElementById('resultEmoji').textContent = emoji;
+        }
+
+        // ==================== کپی گزارش ====================
+        function copyResult() {
+            const text = `
+        📋 گزارش بازی ریاضی
+        👤 نام: ${document.getElementById('resultName').textContent}
+        🏫 مدرسه: ${document.getElementById('resultSchool').textContent}
+        📊 سطح: ${document.getElementById('resultLevel').textContent}
+        ✅ پاسخ صحیح: ${document.getElementById('resultCorrect').textContent} از ${document.getElementById('resultTotal').textContent}
+        📈 درصد: ${document.getElementById('resultPercent').textContent}
+        ${document.getElementById('resultEmoji').textContent}
+            `;
+
+            navigator.clipboard.writeText(text).then(() => {
+                alert('✅ گزارش با موفقیت کپی شد!');
+            }).catch(() => {
+                // روش جایگزین برای مرورگرهای قدیمی
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                alert('✅ گزارش با موفقیت کپی شد!');
+            });
+        }
+
+        // ==================== بازی جدید ====================
+        function resetGame() {
+            document.getElementById('resultPage').classList.add('hidden');
+            document.getElementById('setupPage').classList.remove('hidden');
+            document.getElementById('gamePage').classList.add('hidden');
+            document.getElementById('studentName').value = '';
+            document.getElementById('schoolName').value = '';
+        }
+
+        // ==================== رویداد Enter برای ورود پاسخ ====================
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter') {
+                const gamePage = document.getElementById('gamePage');
+                if (!gamePage.classList.contains('hidden')) {
+                    checkAnswer();
+                }
+            }
+        });
+    </script>
+
+</body>
+</html>
